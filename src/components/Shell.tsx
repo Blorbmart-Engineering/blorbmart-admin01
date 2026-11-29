@@ -89,6 +89,7 @@ const GROUPS: { label: string; items: { to: string; label: string; icon: typeof 
     label: 'Money',
     items: [
       { to: '/profit', label: 'Platform profit', icon: PiggyBank },
+      { to: '/statements', label: 'Store & rider statements', icon: Receipt },
       { to: '/wallets', label: 'Wallets & payouts', icon: Wallet },
       { to: '/funding-alerts', label: 'Funding alerts', icon: ShieldAlert },
       { to: '/customer-wallets', label: 'Customer wallets', icon: Wallet },

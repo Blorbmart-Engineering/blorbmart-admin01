@@ -34,6 +34,7 @@ const Riders = lazy(() => import('./pages/Riders'))
 const Safety = lazy(() => import('./pages/Safety'))
 const Deliveries = lazy(() => import('./pages/Deliveries'))
 const Wallets = lazy(() => import('./pages/Wallets'))
+const Statements = lazy(() => import('./pages/Statements'))
 const FundingAlerts = lazy(() => import('./pages/FundingAlerts'))
 const CustomerWallets = lazy(() => import('./pages/CustomerWallets'))
 const ManualWalletCredits = lazy(() => import('./pages/ManualWalletCredits'))
@@ -205,6 +206,7 @@ export default function App() {
                 ['/careers', <Careers key="cj" />],
                 ['/volunteers', <Volunteers key="vl" />],
                 ['/wallets', <Wallets key="w" />],
+                ['/statements', <Statements key="st" />],
                 ['/funding-alerts', <FundingAlerts key="fa" />],
                 ['/customer-wallets', <CustomerWallets key="cw" />],
                 ['/manual-wallet-credits', <ManualWalletCredits key="mwc" />],

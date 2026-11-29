@@ -599,7 +599,16 @@ function orderAddress(order: Row) {
   return undefined
 }
 
-function OrderDetail({ order, reconciliation, loading }: { order: Row; reconciliation: Row | null; loading: boolean }) {
+function OrderDetail({ order, reconciliation: rawReconciliation, loading }: { order: Row; reconciliation: Row | null; loading: boolean }) {
+  // The reconciliation answer (orderReconciliationService.inspect), typed for the fields shown here.
+  const reconciliation = rawReconciliation as unknown as {
+    payment?: { paid?: number; reference?: string }
+    refundable?: number
+    vendorCredits?: unknown[]
+    riderPayouts?: unknown[]
+    refunds?: unknown[]
+    flags?: { code: string; message: string }[]
+  } | null
   const items = (pick<unknown[]>(order, 'items', 'orderItems') ?? []) as Row[]
 
   return (
@@ -614,7 +623,7 @@ function OrderDetail({ order, reconciliation, loading }: { order: Row; reconcili
           <Detail label="Vendor credits">{String(reconciliation.vendorCredits?.length ?? 0)}</Detail>
           <Detail label="Rider payouts">{String(reconciliation.riderPayouts?.length ?? 0)}</Detail>
           <Detail label="Refunds">{String(reconciliation.refunds?.length ?? 0)}</Detail>
-          {reconciliation.flags?.length > 0 && <div className="sm:col-span-2 rounded-lg border border-warn/30 bg-warn-soft px-3 py-2 text-[12px] text-warn">{reconciliation.flags.map((flag: Row) => <div key={String(flag.code)}>{flag.code}: {flag.message}</div>)}</div>}
+          {(reconciliation.flags?.length ?? 0) > 0 && <div className="sm:col-span-2 rounded-lg border border-warn/30 bg-warn-soft px-3 py-2 text-[12px] text-warn">{reconciliation.flags?.map((flag) => <div key={String(flag.code)}>{flag.code}: {flag.message}</div>)}</div>}
         </div> : <p className="text-[12.5px] text-bad">Could not load reconciliation.</p>}
       </Card>
       <div className="grid gap-5 sm:grid-cols-2">

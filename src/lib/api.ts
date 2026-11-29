@@ -465,6 +465,126 @@ export type VolunteerFormDraft = Pick<VolunteerForm, 'title' | 'intro' | 'teams'
 
 type Q = Record<string, string | number | undefined | null>
 
+/* ── Statements (adminStatementService) ── */
+export interface StatementOwners {
+  stores: { id: string; name: string; active: boolean }[]
+  riders: { id: string; name: string; status: string | null }[]
+}
+export interface StatementLedgerRow {
+  id: string
+  at: string | null
+  type: string | null
+  direction: 'in' | 'out'
+  amount: number
+  orderId: string | null
+  description: string | null
+  reference: string | null
+  balanceAfter: number
+}
+export interface StatementPayout {
+  id: string
+  at: string | null
+  amount: number
+  status: string | null
+  offline: boolean
+  testPayout: boolean
+  method: string
+  bankName: string | null
+  accountMasked: string | null
+  accountName: string | null
+  reference: string | null
+  transferCode: string | null
+  note: string | null
+}
+export interface StatementWallet {
+  walletId: string
+  available: number
+  pending: number
+  totalEarned: number
+  ledgerBalance: number
+  ledger: StatementLedgerRow[]
+  payouts: StatementPayout[]
+  totals: {
+    allTime: { credited: number; paidOutInApp: number; paidOutOffline: number; unconfirmedPayouts: number }
+    window: { credited: number; paidOutInApp: number; paidOutOffline: number }
+  }
+}
+export interface StatementOrder {
+  orderId: string
+  at: string | null
+  customer: string | null
+  orderStatus: string
+  paymentStatus: string | null
+  paymentMethod: string | null
+  deliveryMethod: string
+  items: {
+    name: string
+    quantity: number
+    vendorPrice: number
+    customerPrice: number
+    addons: number
+    addonList: { name: string; price: number; quantity: number }[]
+    packaging: number
+    vendorLine: number
+    customerLine: number
+  }[]
+  vendorAmount: number
+  storeFundedDiscount: number
+  markup: number
+  subtotal: number
+  deliveryFee: number
+  deliveryWaived: number
+  serviceFee: number
+  discount: number
+  customerPaid: number
+  paystackFee: number | null
+  credited: number
+  creditMismatch: number
+}
+export interface StoreStatement {
+  kind: 'store'
+  store: { id: string; name: string; vendorId: string | null }
+  ownerUid: string | null
+  window: { from: string | null; to: string | null; status: string }
+  summary: {
+    orders: number
+    customerPaid: number
+    vendorEarned: number
+    markup: number
+    deliveryFees: number
+    deliveryWaived: number
+    serviceFees: number
+    paystackFees: number
+    creditMismatch: number
+  }
+  orders: StatementOrder[]
+  wallet: StatementWallet | null
+}
+export interface RiderStatement {
+  kind: 'rider'
+  rider: { id: string; name: string }
+  window: { from: string | null; to: string | null }
+  riderSharePercent: number
+  summary: { deliveries: number; earnings: number; reimbursements: number; unsettled: number }
+  deliveries: {
+    id: string
+    orderId: string | null
+    at: string | null
+    status: string | null
+    store: string | null
+    mode: string | null
+    deliveryFee: number
+    deliveryWaived: number
+    earning: number
+    platformCut: number
+    sourcingBonus: number
+    reimbursement: number
+    cashFronted: number
+    settled: boolean
+  }[]
+  wallet: StatementWallet
+}
+
 const clean = (params: Q) =>
   Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== 'all'),
@@ -864,6 +984,22 @@ export const adminApi = {
       needsCashReview: boolean
       refundIssued: false
     }>(api.post(`/api/admin/deliveries/${id}/cancel`, { reason })),
+
+  statementOwners: () => unwrap<StatementOwners>(api.get('/api/admin/statements/owners')),
+  storeStatement: (storeId: string, params: Q = {}) =>
+    unwrap<StoreStatement>(api.get(`/api/admin/statements/store/${storeId}`, { params: clean(params) })),
+  riderStatement: (riderId: string, params: Q = {}) =>
+    unwrap<RiderStatement>(api.get(`/api/admin/statements/rider/${riderId}`, { params: clean(params) })),
+  recordOfflinePayout: (body: {
+    ownerType: 'vendor' | 'rider'
+    ownerId?: string | null
+    storeId?: string | null
+    amount: number
+    paidAt: string
+    method: 'bank_transfer' | 'cash' | 'pos'
+    reference: string
+    note: string
+  }) => unwrap<{ id: string; walletId: string; amount: number; balanceAfter: number }>(api.post('/api/admin/statements/offline-payouts', body)),
 
   walletSummary: () => unwrap<WalletSummary>(api.get('/api/admin/wallets/summary')),
   withdrawals: (params: Q = {}) =>
