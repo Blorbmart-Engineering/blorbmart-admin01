@@ -20,6 +20,7 @@ const FIELDS: { key: string; label: string; hint: string; prefix?: string }[] = 
   { key: 'minOrderAmount', label: 'Minimum order', hint: 'Below this, checkout is blocked', prefix: '₦' },
   { key: 'commissionPercent', label: 'Commission', hint: 'Platform share of each order, in percent' },
   { key: 'riderSharePercent', label: 'Rider share', hint: 'Rider share of the delivery fee, in percent' },
+  { key: 'eventTicketFeePercent', label: 'Event ticket fee', hint: "Blorbmart's cut of each paid ticket, in percent (0 to 30), taken off what the organizer is paid. 0 = organizers get the full price" },
   // Never sent to the apps: the public settings endpoint strips both.
   { key: 'fundingAlertThreshold', label: 'Funding alert: one top-up', hint: 'A single top-up above this goes to Funding alerts', prefix: '₦' },
   { key: 'fundingAlertDailyTotal', label: 'Funding alert: one day', hint: 'A customer topping up more than this in 24 hours goes to Funding alerts', prefix: '₦' },
