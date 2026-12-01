@@ -347,6 +347,8 @@ export interface EventDraft {
   startsAt: string
   endsAt: string | null
   organizerName: string
+  /** The brand's store: the event becomes theirs, and so does the ticket money. */
+  organizerStoreId?: string
   status: 'draft' | 'published' | 'cancelled'
   ticketTypes: {
     id?: string

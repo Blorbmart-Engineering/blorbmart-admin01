@@ -98,6 +98,7 @@ const emptyForm = (): FormState => ({
   startsAt: '',
   endsAt: '',
   organizerName: 'Blorbmart',
+  organizerStoreId: '',
   status: 'draft',
   ticketTypes: [emptyTier()],
 })
@@ -135,6 +136,9 @@ const formFor = (event: BlorbEvent): FormState => ({
   startsAt: toLocalInput(event.startsAt),
   endsAt: toLocalInput(event.endsAt),
   organizerName: event.organizerName || 'Blorbmart',
+  // The brand's store when it belongs to one; matched against the store list
+  // below, so an admin-owned event shows "Blorbmart".
+  organizerStoreId: event.storeId || '',
   status: event.status,
   // Ids are carried back so the service can match tiers across the edit and
   // keep their `sold` counts. Dropping them would reset every count to zero.
@@ -170,6 +174,10 @@ export default function Events() {
   }, [events.data, status])
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['admin-events'] })
+
+  // Brands an event can belong to: every vendor store.
+  const owners = useQuery({ queryKey: ['statement-owners'], queryFn: adminApi.statementOwners, staleTime: 5 * 60_000 })
+  const storeIds = useMemo(() => new Set((owners.data?.stores ?? []).map((s) => s.id)), [owners.data])
 
   const save = useMutation({
     mutationFn: (payload: { id: string | null; draft: EventDraft }) =>
@@ -274,9 +282,12 @@ export default function Events() {
 
     if (!ticketTypes.length) return toast.error('Add at least one ticket type, even a free one.')
 
+    // Only a real store is sent: an admin-owned event's storeId is the admin.
+    const organizerStoreId = form.organizerStoreId && storeIds.has(form.organizerStoreId) ? form.organizerStoreId : ''
+
     save.mutate({
       id: editing?.id ?? null,
-      draft: { ...form, startsAt, endsAt, ticketTypes },
+      draft: { ...form, organizerStoreId, startsAt, endsAt, ticketTypes },
     })
   }
 
@@ -449,6 +460,26 @@ export default function Events() {
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {titleCase(c)}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                label="Belongs to (gets the ticket money)"
+                value={form.organizerStoreId && storeIds.has(form.organizerStoreId) ? form.organizerStoreId : ''}
+                onChange={(e) => {
+                  const store = owners.data?.stores.find((s) => s.id === e.target.value)
+                  patch({
+                    organizerStoreId: e.target.value,
+                    // Name the brand to buyers too, unless a name was typed already.
+                    ...(store && (form.organizerName === 'Blorbmart' || !form.organizerName) ? { organizerName: store.name } : {}),
+                  })
+                }}
+                className="w-60"
+              >
+                <option value="">Blorbmart (no brand)</option>
+                {(owners.data?.stores ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
                   </option>
                 ))}
               </Select>
