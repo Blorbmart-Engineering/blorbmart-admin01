@@ -56,7 +56,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors',
+              'flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13.5px] font-semibold transition-colors',
               isActive ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-raised hover:text-ink',
             )
           }

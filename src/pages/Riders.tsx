@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { Bike, Search } from 'lucide-react'
+import { AlertCircle, Bike, CheckCircle2, Mail, Phone, Search } from 'lucide-react'
 import { adminApi, errorMessage, type Rider } from '../lib/api'
 import { ago, count, money, text, titleCase } from '../lib/format'
 import RiderVerificationDialog, { VerificationBadge } from '../components/RiderVerification'
@@ -342,6 +342,30 @@ function RiderDetail({
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-sunk px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-brand">
+            <Bike className="h-5 w-5" aria-hidden />
+          </span>
+          <div>
+            <p className="font-bold text-ink">{text(`${rider.firstName} ${rider.lastName}`.trim() || rider.displayName, 'Unnamed rider')}</p>
+            <p className="text-[12px] text-ink-faint">{text(rider.universityName ?? rider.universityId, 'Campus not set')}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {rider.phone && (
+            <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-semibold text-brand hover:bg-raised" href={`tel:${rider.phone}`}>
+              <Phone className="h-3.5 w-3.5" aria-hidden /> Call
+            </a>
+          )}
+          {rider.email && (
+            <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-semibold text-brand hover:bg-raised" href={`mailto:${rider.email}`}>
+              <Mail className="h-3.5 w-3.5" aria-hidden /> Email
+            </a>
+          )}
+        </div>
+      </div>
+
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-faint">Profile</h3>
@@ -379,6 +403,26 @@ function RiderDetail({
           </Detail>
           <Detail label="Lifetime earned">{detail.isLoading ? '…' : money(wallet?.totalEarned)}</Detail>
           <Detail label="Payout PIN">{wallet?.pinSet ? 'Set' : 'Not set'}</Detail>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-faint">Review checklist</h3>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[
+            ['Onboarding complete', Boolean(rider.onboardingComplete)],
+            ['Student ID uploaded', Boolean(rider.documents?.idImageUrl)],
+            ['Selfie uploaded', Boolean(rider.documents?.selfieUrl)],
+            ['Photo check', rider.verification?.status === 'verified'],
+            ['Vehicle details', Boolean(rider.vehicleType && rider.plateNumber)],
+            ['Campus assigned', Boolean(rider.universityName ?? rider.universityId)],
+          ].map(([label, complete]) => (
+            <div key={String(label)} className="flex items-center gap-2 rounded-lg border border-line-soft px-3 py-2 text-[12.5px]">
+              {complete ? <CheckCircle2 className="h-4 w-4 text-good" aria-hidden /> : <AlertCircle className="h-4 w-4 text-warn" aria-hidden />}
+              <span className={complete ? 'text-ink-soft' : 'font-semibold text-warn'}>{label}</span>
+              <span className="ml-auto text-[11px] text-ink-faint">{complete ? 'Ready' : 'Missing'}</span>
+            </div>
+          ))}
         </div>
       </div>
 

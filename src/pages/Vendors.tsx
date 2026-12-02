@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { Building2, Download, Search } from 'lucide-react'
+import { AlertCircle, Building2, CheckCircle2, Download, Mail, Phone, Search } from 'lucide-react'
 import { adminApi, errorMessage, type Row } from '../lib/api'
 import { ago, money, text, titleCase } from '../lib/format'
 import {
@@ -93,7 +93,17 @@ export default function Vendors() {
     { key: 'phone', header: 'Phone', render: (v) => <span className="tabular">{text(v.businessPhone ?? v.phone)}</span> },
     { key: 'campus', header: 'Campus', render: (v) => text(v.universityName ?? v.universityId, 'Not set') },
     { key: 'status', header: 'Status', render: (v) => <StatusBadge status={v.vendorStatus ?? v.status} /> },
-    { key: 'sales', header: 'Sales', align: 'right', render: (v) => money(v.totalSales) },
+    {
+      key: 'sales',
+      header: 'Sales',
+      align: 'right',
+      render: (v) => (
+        <div title={`${v.salesOrders ?? 0} orders`}>
+          <p>{money(v.totalSales)}</p>
+          <p className="text-[11px] text-ink-faint">{v.salesOrders ?? 0} orders</p>
+        </div>
+      ),
+    },
     { key: 'joined', header: 'Joined', align: 'right', render: (v) => ago(v.createdAt) },
   ]
 
@@ -204,6 +214,15 @@ export default function Vendors() {
               >
                 Suspend
               </Button>
+              {selected.vendorStatus !== 'rejected' && selected.status !== 'rejected' && (
+                <Button
+                  variant="danger"
+                  loading={setStatus.isPending}
+                  onClick={() => setStatus.mutate({ id: idOf(selected), next: 'rejected' })}
+                >
+                  Reject
+                </Button>
+              )}
               <Button
                 variant="primary"
                 loading={setStatus.isPending}
@@ -217,6 +236,30 @@ export default function Vendors() {
       >
         {selected && (
           <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-sunk px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-brand">
+                  <Building2 className="h-5 w-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="font-bold text-ink">{text(selected.businessName, 'Unnamed vendor')}</p>
+                  <p className="text-[12px] text-ink-faint">{text(selected.sellerType, 'Business')} · {idOf(selected)}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {selected.businessPhone && (
+                  <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-semibold text-brand hover:bg-raised" href={`tel:${selected.businessPhone}`}>
+                    <Phone className="h-3.5 w-3.5" aria-hidden /> Call
+                  </a>
+                )}
+                {selected.businessEmail && (
+                  <a className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line px-3 text-[12.5px] font-semibold text-brand hover:bg-raised" href={`mailto:${selected.businessEmail}`}>
+                    <Mail className="h-3.5 w-3.5" aria-hidden /> Email
+                  </a>
+                )}
+              </div>
+            </div>
+
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-faint">Business</h3>
@@ -237,6 +280,26 @@ export default function Vendors() {
                 <Detail label="KYC">{titleCase(text(selected.kycStatus, 'pending'))}</Detail>
                 <Detail label="Joined">{ago(selected.createdAt)}</Detail>
                 <Detail label="Vendor id">{idOf(selected)}</Detail>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-faint">Review checklist</h3>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {[
+                  ['Business name', Boolean(selected.businessName)],
+                  ['Email', Boolean(selected.businessEmail ?? selected.email)],
+                  ['Phone', Boolean(selected.businessPhone ?? selected.phone)],
+                  ['Campus', Boolean(selected.universityName ?? selected.universityId)],
+                  ['KYC', ['verified', 'approved', 'complete'].includes(String(selected.kycStatus ?? '').toLowerCase())],
+                  ['Storefront', Boolean(selected.storeName ?? selected.storeId)],
+                ].map(([label, complete]) => (
+                  <div key={String(label)} className="flex items-center gap-2 rounded-lg border border-line-soft px-3 py-2 text-[12.5px]">
+                    {complete ? <CheckCircle2 className="h-4 w-4 text-good" aria-hidden /> : <AlertCircle className="h-4 w-4 text-warn" aria-hidden />}
+                    <span className={complete ? 'text-ink-soft' : 'font-semibold text-warn'}>{label}</span>
+                    <span className="ml-auto text-[11px] text-ink-faint">{complete ? 'Ready' : 'Missing'}</span>
+                  </div>
+                ))}
               </div>
             </div>
 

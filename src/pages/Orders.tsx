@@ -741,10 +741,10 @@ function ManualDeliveryCompletion({ order }: { order: Row }) {
         ) : (
           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-end">
             <Select label="Rider who delivered" value={riderId} onChange={(event) => setRiderId(event.target.value)} disabled={complete.isPending || options.isLoading}>
-              <option value="">Choose a riderâ€¦</option>
+              <option value="">Choose a rider…</option>
               {riders.map((rider) => (
                 <option key={rider.uid} value={rider.uid}>
-                  {rider.name} Â· {rider.vehicleType || 'vehicle not set'}
+                  {rider.name} · {rider.vehicleType || 'vehicle not set'}
                 </option>
               ))}
             </Select>

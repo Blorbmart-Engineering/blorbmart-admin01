@@ -122,8 +122,8 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
       {GROUPS.map((group) => (
-        <div key={group.label}>
-          <p className="px-2 pb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-ink-faint">
+      <div key={group.label}>
+          <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wider text-ink-soft">
             {group.label}
           </p>
           <ul className="space-y-0.5">
@@ -135,7 +135,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors',
+                      'flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[13.5px] font-semibold transition-colors',
                       isActive
                         ? 'bg-brand-soft text-brand'
                         : 'text-ink-soft hover:bg-raised hover:text-ink',

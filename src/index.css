@@ -15,6 +15,7 @@
   --color-raised: #1a2130;
   --color-line: #232c3d;
   --color-line-soft: #1b2333;
+  --color-surface-sunk: #0f141d;
 
   --color-ink: #eef2f8;
   --color-ink-soft: #97a3b8;
@@ -42,7 +43,12 @@ body {
   color: var(--color-ink);
   font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+  line-height: 1.45;
 }
+
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+::selection { background: rgb(79 140 255 / 0.28); color: var(--color-ink); }
 
 /* Numbers in a table must line up vertically or they cannot be compared at
    a glance, which is the entire purpose of putting them in a column. */
